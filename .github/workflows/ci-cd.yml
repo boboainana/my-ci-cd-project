@@ -1,0 +1,153 @@
+name: CI/CD Pipeline
+
+# 触发条件：推送到main分支或创建PR时
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # 允许手动触发
+  workflow_dispatch:
+
+# 流水线工作
+jobs:
+  # 工作1：构建和测试
+  build-and-test:
+    name: 构建和测试
+    runs-on: ubuntu-latest  # 使用最新版Ubuntu
+    
+    steps:
+      # 步骤1：检出代码
+      - name: 🚚 检出代码
+        uses: actions/checkout@v4
+      
+      # 步骤2：显示欢迎信息
+      - name: 🎯 开始CI/CD流水线
+        run: |
+          echo "=== CI/CD流水线开始 ==="
+          echo "仓库: ${{ github.repository }}"
+          echo "提交: ${{ github.sha }}"
+          echo "触发者: ${{ github.actor }}"
+          echo "=" * 50
+      
+      # 步骤3：显示项目结构
+      - name: 📁 显示项目结构
+        run: |
+          echo "项目文件结构:"
+          ls -la
+          echo ""
+          echo "文件详情:"
+          echo "- HTML文件: $(ls -la index.html)"
+          echo "- CSS文件: $(ls -la style.css)"
+          echo "- JS文件: $(ls -la script.js)"
+          echo "- 测试文件: $(ls -la test.js)"
+      
+      # 步骤4：设置Node.js环境
+      - name: ⚙️ 设置Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      # 步骤5：验证Node.js
+      - name: 🔍 验证环境
+        run: |
+          echo "Node.js版本: $(node --version)"
+          echo "npm版本: $(npm --version)"
+          echo "当前目录: $(pwd)"
+      
+      # 步骤6：运行测试
+      - name: 🧪 运行自动化测试
+        run: npm test
+        env:
+          CI: true  # 设置为CI环境
+      
+      # 步骤7：生成测试报告
+      - name: 📊 生成测试报告
+        if: always()  # 无论成功失败都运行
+        run: |
+          echo "=== 测试报告 ===" > test-report.txt
+          echo "时间: $(date)" >> test-report.txt
+          echo "提交: ${{ github.sha }}" >> test-report.txt
+          echo "分支: ${{ github.ref }}" >> test-report.txt
+          echo "" >> test-report.txt
+          
+          # 尝试运行测试并捕获输出
+          npm test 2>&1 | tail -20 >> test-report.txt || true
+          
+          echo "" >> test-report.txt
+          echo "=== 报告结束 ===" >> test-report.txt
+          
+          echo "测试报告内容:"
+          cat test-report.txt
+      
+      # 步骤8：测试成功通知
+      - name: 🎉 测试成功
+        if: success()
+        run: |
+          echo ""
+          echo "🎉 🎉 🎉 🎉 🎉 🎉 🎉 🎉 🎉 🎉"
+          echo "✅ 所有测试通过！"
+          echo "✅ CI/CD流水线成功完成"
+          echo "🎉 🎉 🎉 🎉 🎉 🎉 🎉 🎉 🎉 🎉"
+          echo ""
+          echo "下一步：代码可以安全部署"
+      
+      # 步骤9：测试失败处理
+      - name: 🚨 测试失败
+        if: failure()
+        run: |
+          echo ""
+          echo "❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌"
+          echo "❌ 测试失败！"
+          echo "❌ CI/CD流水线已停止"
+          echo "❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌ ❌"
+          echo ""
+          echo "请检查："
+          echo "1. 测试文件 test.js"
+          echo "2. JavaScript代码 script.js"
+          echo "3. 项目文件完整性"
+          echo ""
+          echo "修复问题后重新提交"
+      
+      # 步骤10：上传测试报告（可选）
+      - name: 📤 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: test-report.txt
+          retention-days: 7
+
+  # 工作2：代码质量检查（可选扩展）
+  code-quality:
+    name: 代码质量检查
+    runs-on: ubuntu-latest
+    needs: build-and-test  # 依赖于测试工作完成
+    if: success()  # 只有测试通过才运行
+    
+    steps:
+      - name: 🚚 检出代码
+        uses: actions/checkout@v4
+      
+      - name: 📏 基本代码检查
+        run: |
+          echo "=== 代码质量检查 ==="
+          echo ""
+          echo "1. 检查文件大小..."
+          find . -name "*.js" -o -name "*.html" -o -name "*.css" | xargs ls -lh
+          echo ""
+          
+          echo "2. 检查文件编码..."
+          file -i *.js *.html *.css 2>/dev/null || true
+          echo ""
+          
+          echo "3. 检查常见问题..."
+          # 检查是否有调试代码
+          if grep -r "console.log" *.js 2>/dev/null; then
+            echo "⚠️  发现console.log语句（生产环境建议移除）"
+          else
+            echo "✅ 没有发现console.log语句"
+          fi
+          
+          echo ""
+          echo "✅ 代码质量检查完成"
