@@ -1,0 +1,35 @@
+cat > index.html << 'EOF'
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的CI/CD实验</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 id="title">欢迎来到CI/CD世界！</h1>
+        <p>这是一个自动化测试和部署的实验项目。</p>
+        
+        <div class="status-box">
+            <p>当前状态: <span id="status" class="status-success">✅ 一切正常</span></p>
+            <button id="test-button" class="btn">点击测试</button>
+            <button id="fail-button" class="btn btn-danger">模拟失败</button>
+        </div>
+        
+        <div class="info">
+            <h3>CI/CD流水线步骤：</h3>
+            <ol>
+                <li>1. 推送代码到GitHub</li>
+                <li>2. 自动运行测试</li>
+                <li>3. 测试通过 → 绿色 ✅</li>
+                <li>4. 测试失败 → 红色 ❌</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
+EOF

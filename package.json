@@ -1,0 +1,17 @@
+{
+  "name": "my-ci-cd-project",
+  "version": "1.0.0",
+  "description": "我的第一个CI/CD项目",
+  "main": "script.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "echo '打开index.html在浏览器中查看'",
+    "ci-test": "echo 'CI测试运行中...' && node test.js"
+  },
+  "keywords": ["ci-cd", "github-actions", "automation"],
+  "author": "CI/CD学习者",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
